@@ -111,7 +111,7 @@ public final class Gui {
         JPanel p = form();
         row(p, 0, "Public key (.pub):", encKey, () -> pick(encKey, false, "pub", null));
         row(p, 1, "File to encrypt:", encIn, () -> pick(encIn, false, null, () -> {
-            if (encOut.getText().isBlank()) encOut.setText(encIn.getText() + ".ccf");
+            encOut.setText(encIn.getText() + ".ccf");
         }));
         row(p, 2, "Save encrypted as:", encOut, () -> pick(encOut, true, "ccf", null));
         JButton go = new JButton("Encrypt");
@@ -124,7 +124,7 @@ public final class Gui {
         JPanel p = form();
         row(p, 0, "Private key (.key):", decKey, () -> pick(decKey, false, "key", null));
         row(p, 1, "Encrypted file (.ccf):", decIn, () -> pick(decIn, false, "ccf", () -> {
-            if (decOut.getText().isBlank()) decOut.setText(defaultDecryptedName(decIn.getText()));
+            decOut.setText(defaultDecryptedName(decIn.getText()));
         }));
         row(p, 2, "Save decrypted as:", decOut, () -> pick(decOut, true, null, null));
         JButton go = new JButton("Decrypt");
@@ -163,7 +163,7 @@ public final class Gui {
         Path keyFile = path(encKey, "a public key");
         Path in = path(encIn, "a file to encrypt");
         Path out = path(encOut, "where to save the encrypted file");
-        if (keyFile == null || in == null || out == null || !okToWrite(out)) return;
+        if (keyFile == null || in == null || out == null || !distinct(in, out) || !okToWrite(out)) return;
         run(button, "Encrypting " + in.getFileName(), () -> {
             Keys pub = Keys.readPublic(keyFile);
             writeAtomically(out, o -> {
@@ -180,7 +180,7 @@ public final class Gui {
         Path keyFile = path(decKey, "a private key");
         Path in = path(decIn, "an encrypted file");
         Path out = path(decOut, "where to save the decrypted file");
-        if (keyFile == null || in == null || out == null || !okToWrite(out)) return;
+        if (keyFile == null || in == null || out == null || !distinct(in, out) || !okToWrite(out)) return;
         run(button, "Decrypting " + in.getFileName(), () -> {
             Keys priv = Keys.readPrivate(keyFile);
             writeAtomically(out, o -> {
@@ -242,6 +242,14 @@ public final class Gui {
         return dot > slash + 1
                 ? plain.substring(0, dot) + "-decrypted" + plain.substring(dot)
                 : plain + "-decrypted";
+    }
+
+    private boolean distinct(Path in, Path out) {
+        if (Main.sameFile(in, out)) {
+            JOptionPane.showMessageDialog(frame, "The output must be a different file from the input.");
+            return false;
+        }
+        return true;
     }
 
     private boolean okToWrite(Path out) {
