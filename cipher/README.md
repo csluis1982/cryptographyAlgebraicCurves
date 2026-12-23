@@ -36,11 +36,16 @@ Needs Java 17 or newer, no other dependencies.
 
 ```sh
 ./build.sh
+java -jar conformal-cipher.jar                       # opens the desktop window
 java -jar conformal-cipher.jar selftest
 java -jar conformal-cipher.jar keygen alice           # alice.pub, alice.key
 java -jar conformal-cipher.jar encrypt alice.pub report.pdf report.pdf.ccf
 java -jar conformal-cipher.jar decrypt alice.key report.pdf.ccf report-copy.pdf
 ```
+
+The window has three tabs: **Keys** (generate a pair; asks before replacing one),
+**Encrypt** and **Decrypt** (pick a key and files with Browse). Work runs in the
+background and a failure never leaves a partial output file.
 
 Encrypted file layout: `"CCF1"` | C1 (256 bytes) | nonce (12 bytes) | ciphertext | tag (16 bytes).
 
@@ -48,4 +53,4 @@ Encrypted file layout: `"CCF1"` | C1 (256 bytes) | nonce (12 bytes) | ciphertext
 
 - Decryption holds the whole plaintext in memory until the GCM tag is verified.
 - BigInteger arithmetic is not constant-time, so there is no side-channel protection.
-- The private key file is stored unencrypted.
+- The private key file is stored unencrypted (on Linux and macOS it is made owner-only).

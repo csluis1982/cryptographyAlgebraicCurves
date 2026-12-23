@@ -42,6 +42,12 @@ public final class Keys {
     public void writePrivate(Path file) throws IOException {
         if (secret == null) throw new IllegalStateException("no secret key");
         Files.writeString(file, PRIVATE_HEADER + "\ns=" + secret.toString(16) + "\n", StandardCharsets.US_ASCII);
+        try {
+            // owner read/write only, where the file system supports it
+            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        } catch (UnsupportedOperationException ignored) {
+            // e.g. Windows: leave the default permissions
+        }
     }
 
     public static Keys readPublic(Path file) throws IOException {

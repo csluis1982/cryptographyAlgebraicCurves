@@ -18,12 +18,17 @@ public final class Main {
             "  keygen  <name>                         writes <name>.pub and <name>.key",
             "  encrypt <name>.pub <input> <output>    encrypts a file for the key owner",
             "  decrypt <name>.key <input> <output>    decrypts a file",
-            "  selftest                               runs the built-in tests");
+            "  selftest                               runs the built-in tests",
+            "  gui                                    opens the desktop window (also the default with no arguments)");
 
     public static void main(String[] args) throws Exception {
-        if (args.length == 0) {
-            System.err.println(USAGE);
-            System.exit(2);
+        if (args.length == 0 || args[0].equals("gui")) {
+            if (java.awt.GraphicsEnvironment.isHeadless()) {
+                System.err.println("No display available; use the command-line mode.\n\n" + USAGE);
+                System.exit(2);
+            }
+            Gui.launch();
+            return;
         }
         try {
             switch (args[0]) {
